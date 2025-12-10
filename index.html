@@ -1,0 +1,728 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✈️ 完美旅程 V14 (動態升級版)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+    <style>
+        :root {
+            /* V14 大地色系 */
+            --bg-color: #F4F1EA;
+            --card-bg: #FFFFFF;
+            --primary-brown: #8B7355;
+            --accent-green: #9CB071;
+            --dark-green: #556B2F;
+            --soft-clay: #D7CCC8;
+            --text-color: #4A4A4A;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color); color: var(--text-color);
+            margin: 0; padding: 0; overscroll-behavior-y: contain;
+        }
+
+        /* 封面 */
+        .cover-area {
+            position: relative; width: 100%; height: 200px;
+            background-color: #ddd; background-size: cover; background-position: center;
+            border-bottom: 6px solid var(--primary-brown);
+        }
+        .cover-btn-group { position: absolute; bottom: 10px; right: 10px; }
+        .cover-label {
+            background: rgba(255,255,255,0.9); padding: 6px 14px; border-radius: 20px;
+            font-size: 0.85em; cursor: pointer; font-weight: bold; color: var(--primary-brown);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        #uploadInput { display: none; }
+
+        .container { max-width: 900px; margin: -40px auto 0; position: relative; padding: 15px; }
+
+        /* 標題與航班 */
+        .header-card {
+            background: var(--card-bg); border-radius: var(--radius); padding: 20px;
+            text-align: center; box-shadow: 0 5px 15px rgba(139, 115, 85, 0.1); margin-bottom: 20px;
+        }
+        h1 { margin: 0; color: var(--primary-brown); font-family: 'Playfair Display', serif; font-size: 1.8em; }
+        .trip-info { font-size: 0.95em; color: var(--dark-green); margin-top: 5px; font-weight: 500; }
+        
+        .flight-board { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .flight-card {
+            background: #FDFCF8; border: 1px dashed var(--soft-clay); border-radius: 8px;
+            padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.9em; text-align: left;
+        }
+        .flight-tag { background: var(--soft-clay); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.75em; margin-right: 5px; }
+        
+        /* 航班連結按鈕 */
+        .flight-link {
+            font-weight: bold; color: #1976D2; text-decoration: none; border-bottom: 1px dotted #1976D2;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .flight-link:hover { background: #E3F2FD; border-radius: 4px; }
+        
+        .flight-sub { font-size: 0.85em; color: #888; margin-top: 2px; }
+
+        .emergency-btn {
+            display: block; width: 100%; background: #ef5350; color: white; 
+            padding: 10px; text-align: center; border-radius: 8px; margin-top: 15px; 
+            cursor: pointer; font-weight: bold; font-size: 0.9em;
+            box-shadow: 0 3px 6px rgba(239, 83, 80, 0.3);
+        }
+
+        /* Tabs */
+        .main-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .main-tab-btn {
+            background: #E0E0E0; border: none; padding: 12px; border-radius: var(--radius);
+            color: #888; cursor: pointer; font-weight: bold; font-size: 1em; flex:1; transition:0.3s;
+        }
+        .main-tab-btn.active { background: var(--accent-green); color: white; box-shadow: 0 4px 8px rgba(156, 176, 113, 0.4); }
+
+        /* 天氣 Widget */
+        .weather-widget {
+            background: linear-gradient(135deg, #fdfbf7 0%, #e8f5e9 100%);
+            border: 1px solid #dcedc8; border-radius: var(--radius); 
+            padding: 12px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .city-input {
+            border: none; background: transparent; border-bottom: 1px dashed #aaa; 
+            width: 100px; font-size: 1em; color: var(--dark-green); font-weight: bold; outline:none;
+        }
+
+        /* 工具面板 */
+        .panel-tools { background: #FCFBF9; padding: 18px; border-radius: var(--radius); border: 1px solid #EEE; margin-bottom: 20px; margin-top: 15px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { font-size: 0.85em; color: var(--primary-brown); display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        
+        .save-btn { width: 100%; background: var(--accent-green); color: white; border: none; padding: 12px; border-radius: 8px; margin-top: 10px; cursor: pointer; font-weight:bold; }
+        .cancel-btn { width: 100%; background: #eee; border:none; padding:10px; border-radius:8px; margin-top:8px; display:none; cursor:pointer;}
+
+        /* 列表 */
+        .itinerary-list, .cost-list { list-style: none; padding: 0; margin: 0; }
+        .item-card, .cost-card {
+            background: var(--card-bg); border: 1px solid #F0F0F0; border-left: 5px solid #ccc;
+            border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+            display: flex; align-items: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .cat-flight { border-left-color: #8D6E63; } .cat-transport { border-left-color: #A1887F; }
+        .cat-food { border-left-color: #D4A373; } .cat-activity { border-left-color: #CCD5AE; }
+        .cat-shop { border-left-color: #E9EDC9; } .cat-hotel { border-left-color: #FAEDCD; }
+        
+        .time-box { text-align: center; margin-right: 15px; min-width: 65px; border-right: 1px solid #eee; }
+        .item-content, .cost-main { flex: 1; }
+        .item-title { font-weight: 700; color: #333; margin:0 0 4px 0; }
+        
+        .item-actions { display: flex; flex-direction: column; gap: 10px; margin-left: 10px; }
+        .action-btn { border: none; background: none; cursor: pointer; opacity: 0.4; font-size: 1.2em; }
+
+        .travel-connector { display: flex; align-items: center; justify-content: center; padding: 6px 0; margin-left: 45px; }
+        .travel-line { height: 18px; width: 2px; background: #E0E0E0; }
+        .travel-info { background: #EFEFEF; color: #777; font-size: 0.75em; padding: 2px 10px; border-radius: 10px; }
+
+        /* 財務與統計 */
+        .member-panel { background: #fff; padding: 15px; border-radius: var(--radius); margin-bottom: 15px; border: 1px solid #E0E0E0; }
+        .member-tag { background: #F0F4C3; color: #556B2F; padding: 5px 12px; border-radius: 20px; font-size: 0.9em; display: inline-flex; margin: 3px; font-weight:bold; }
+        
+        .panel-budget { background: #fff; padding: 18px; border-radius: var(--radius); border-top: 4px solid var(--primary-brown); margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
+        .budget-num-lg { font-size: 1.6em; font-weight: bold; color: var(--primary-brown); float: right; }
+        
+        .stats-grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        @media (max-width: 600px) { .stats-grid-container { grid-template-columns: 1fr; } }
+
+        .stats-box { background: #FAFAFA; border-radius: 8px; padding: 12px; border: 1px solid #eee; }
+        .stats-title { font-weight: bold; color: var(--dark-green); border-bottom: 2px solid var(--accent-green); margin-bottom: 8px; display:inline-block;}
+        
+        /* 個人細項卡片 */
+        .person-stat-card { background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 8px; margin-bottom: 6px; }
+        .person-stat-header { font-weight: bold; display: flex; justify-content: space-between; margin-bottom: 4px; color: #333; }
+        .person-stat-sub { display: flex; justify-content: space-between; font-size: 0.8em; color: #666; margin-top: 2px; }
+
+        .settle-card { background: #F1F8E9; border-left: 4px solid var(--accent-green); padding: 8px 12px; margin-bottom: 6px; border-radius: 4px; font-size: 0.9em; display: flex; justify-content: space-between; }
+        .receipt-thumb { width: 45px; height: 45px; border-radius: 6px; object-fit: cover; border: 1px solid #ddd; margin-right: 12px; cursor: pointer; }
+
+        /* Modal */
+        #modal, #imgModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(93, 64, 55, 0.7); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(3px); }
+        .modal-body { background: white; padding: 25px; width: 90%; max-width: 350px; border-radius: 16px; border-top: 6px solid var(--primary-brown); max-height: 85vh; overflow-y: auto; }
+        .img-modal-content { max-width: 95%; max-height: 80%; border-radius: 8px; }
+
+        .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 15px; }
+        .tab-btn { background: #fff; border: 1px solid var(--soft-clay); padding: 6px 14px; border-radius: 20px; color: #777; cursor: pointer; white-space: nowrap; }
+        .tab-btn.active { background: var(--primary-brown); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="cover-area" id="coverDisplay" style="background-image: url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');">
+    <div class="cover-btn-group">
+        <label for="uploadInput" class="cover-label">📷 更換封面</label>
+        <input type="file" id="uploadInput" accept="image/*" onchange="safeHandleImage(event)">
+    </div>
+</div>
+
+<div class="container">
+    <div class="header-card">
+        <h1 id="titleDisplay">我的旅程</h1>
+        <div class="trip-info" id="dateDisplay">--/-- 出發</div>
+        
+        <div id="flightBoard" class="flight-board" style="display:none;"></div>
+
+        <div style="margin-top:15px; display:flex; justify-content:center; gap:15px; font-size:0.85em;">
+            <span style="cursor:pointer; text-decoration:underline; color:#666;" onclick="openSetupModal()">⚙️ 修改設定</span>
+        </div>
+        
+        <div class="emergency-btn" onclick="emergencyReset()">🔴 按鍵沒反應？點此重置修復</div>
+    </div>
+
+    <div class="main-tabs">
+        <button class="main-tab-btn active" data-target="itinerary" onclick="switchTab('itinerary')">📝 行程安排</button>
+        <button class="main-tab-btn" data-target="cost" onclick="switchTab('cost')">💰 支出 & 分析</button>
+    </div>
+
+    <div id="itinerary" class="tab-content">
+        <div class="tabs" id="dayTabs"></div>
+        
+        <div class="weather-widget">
+            <div style="flex:1;">
+                <span style="font-size:0.8em; color:#999; display:block;">📍 今日地點 (可輸入中文)</span>
+                <input type="text" id="dayCityInput" class="city-input" placeholder="例如: 京都" onchange="updateDayCity(this.value)">
+            </div>
+            <div id="weatherDisplay" style="text-align:right;">
+                <div style="font-weight:bold; color:var(--dark-green);">--°C</div>
+                <div style="font-size:0.8em; color:#888;">請輸入地點</div>
+            </div>
+        </div>
+
+        <ul class="itinerary-list" id="itineraryList"></ul>
+        <div id="itineraryEmptyMsg" style="text-align:center; padding:30px; color:#ccc;">(此日暫無行程)</div>
+
+        <div class="panel-tools">
+            <div style="text-align:center; margin-bottom:10px; font-weight:bold; color:var(--primary-brown);">＋ 新增/編輯行程</div>
+            <div class="form-grid">
+                <div class="input-group"><label>時間</label><input type="time" id="inTime"></div>
+                <div class="input-group"><label>停留</label><input type="text" id="inDuration" placeholder="例: 1.5小時"></div>
+            </div>
+            <div class="form-grid">
+                <div class="input-group"><label>類別</label>
+                    <select id="inCat">
+                        <option value="activity">🎡 行程</option><option value="food">🍜 吃飯</option>
+                        <option value="shop">🛍️ 購物</option><option value="transport">🚌 交通</option>
+                        <option value="hotel">🏨 住宿</option><option value="flight">✈️ 飛機</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>名稱</label><input type="text" id="inName"></div>
+            </div>
+            <div class="input-group"><label>交通時間 (到下個點)</label><input type="text" id="inTraffic"></div>
+            <div class="input-group"><label>備註</label><textarea id="inNote"></textarea></div>
+            <div class="input-group"><label>導航連結</label><input type="text" id="inMapLink"></div>
+            <button class="save-btn" id="btnItinerarySave" onclick="safeRun(saveItineraryItem)">＋ 儲存行程</button>
+            <button class="cancel-btn" id="btnItineraryCancel" onclick="cancelItineraryEdit()">取消</button>
+        </div>
+    </div>
+
+    <div id="cost" class="tab-content" style="display:none;">
+        <div class="member-panel">
+            <div style="font-weight:bold; color:#666; font-size:0.9em;">👥 旅伴</div>
+            <div id="memberListDisplay" style="margin-top:8px;"></div>
+            <div style="margin-top:10px; display:flex; gap:5px;">
+                <input type="text" id="newMemberName" placeholder="輸入名字..." style="flex:1; padding:6px 12px; border-radius:20px; border:1px solid #ddd;">
+                <button onclick="safeRun(addMember)" style="border:none; background:var(--accent-green); color:white; border-radius:20px; width:40px;">＋</button>
+            </div>
+        </div>
+
+        <div class="panel-budget">
+            <div style="overflow:hidden; margin-bottom:10px; border-bottom:1px dashed #eee; padding-bottom:10px;">
+                <span style="color:#888; font-weight:bold;">總支出 (TWD)</span>
+                <span class="budget-num-lg" id="costGlobalTotal">0</span>
+            </div>
+            
+            <div id="settlementList" style="margin-bottom:15px; font-size:0.9em; color:#aaa;">(暫無資料)</div>
+            
+            <div class="stats-grid-container">
+                <div class="stats-box" id="catStatsBox">
+                    <div class="stats-title">🏷️ 整體類別</div>
+                </div>
+                <div class="stats-box" id="personStatsBox">
+                    <div class="stats-title">👤 個人明細</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-tools">
+            <div style="text-align:center; margin-bottom:10px; font-weight:bold; color:var(--primary-brown);">💰 紀錄消費</div>
+            <div class="form-grid">
+                <div class="input-group"><label>日期</label><input type="date" id="inCostDate"></div>
+                <div class="input-group"><label>類別</label>
+                    <select id="inCostCat">
+                        <option value="food">🍜 餐飲</option><option value="shop">🛍️ 購物</option>
+                        <option value="activity">🎡 門票</option><option value="transport">🚌 交通</option>
+                        <option value="hotel">🏨 住宿</option><option value="other">💡 其他</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group"><label>名稱</label><input type="text" id="inCostName"></div>
+            <div class="form-grid">
+                <div class="input-group"><label>金額</label><input type="number" id="inCostAmount"></div>
+                <div class="input-group"><label>幣別</label>
+                    <select id="inCostCurr">
+                        <option value="TWD">TWD</option><option value="JPY">JPY</option>
+                        <option value="AED">AED</option><option value="KRW">KRW</option>
+                        <option value="USD">USD</option><option value="EUR">EUR</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group"><label>收據照片</label><input type="file" id="inCostReceipt" accept="image/*"></div>
+            <div style="background:#FDFCF5; padding:12px; border-radius:8px; margin-bottom:12px; border:1px solid #F0EAD6;">
+                <div class="input-group"><label>🙋♂️ 誰先付錢？</label><select id="inCostPayer"></select></div>
+                <div class="input-group"><label>👨👩👧👦 幫誰付的？</label><div id="inCostBeneficiaries" style="display:flex;flex-wrap:wrap;gap:10px;"></div></div>
+            </div>
+            <div class="input-group"><label>備註</label><textarea id="inCostNote"></textarea></div>
+            <button class="save-btn" id="btnCostSave" onclick="safeRun(saveCostItem)">＋ 紀錄</button>
+            <button class="cancel-btn" id="btnCostCancel" onclick="cancelCostEdit()">取消</button>
+        </div>
+        <ul class="cost-list" id="costList"></ul>
+    </div>
+</div>
+
+<div id="modal">
+    <div class="modal-body">
+        <h2>🌍 設定</h2>
+        <div class="input-group"><label>出發日期</label><input type="date" id="setupDate"></div>
+        <hr style="border:0; border-top:1px dashed #ccc;">
+        
+        <h4 style="margin:10px 0 5px 0; color:var(--dark-green); text-align:left;">🛫 去程</h4>
+        <div class="form-grid">
+            <div class="input-group"><label>航班 (例: BR198)</label><input type="text" id="setupFlightOutNo"></div>
+            <div class="input-group"><label>時間 (例: 08:50)</label><input type="text" id="setupFlightOutTime"></div>
+        </div>
+        <div class="input-group"><label>機場 (例: TPE -> NRT)</label><input type="text" id="setupFlightOutAirport"></div>
+
+        <h4 style="margin:10px 0 5px 0; color:var(--dark-green); text-align:left;">🛬 回程</h4>
+        <div class="form-grid">
+            <div class="input-group"><label>航班 (例: BR197)</label><input type="text" id="setupFlightInNo"></div>
+            <div class="input-group"><label>時間 (例: 14:00)</label><input type="text" id="setupFlightInTime"></div>
+        </div>
+        <div class="input-group"><label>機場</label><input type="text" id="setupFlightInAirport"></div>
+
+        <button class="save-btn" onclick="safeRun(saveSetup)">儲存設定</button>
+    </div>
+</div>
+<div id="imgModal" onclick="this.style.display='none'"><img id="imgModalSrc" class="img-modal-content"></div>
+
+<script>
+    // --- Safe Runner ---
+    function safeRun(fn) {
+        try { fn(); } catch(e) { 
+            console.error(e);
+            if(e.name === 'QuotaExceededError') {
+                alert("❌ 儲存空間已滿！請刪除一些舊的消費記錄(含圖片)，或按上方的「重置修復」。");
+            } else { alert("發生錯誤: " + e.message); }
+        }
+    }
+    
+    function setStore(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) { throw e; } }
+    function getStore(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch(e) { return def; } }
+
+    // --- Global Data ---
+    let currentDay = 1, editItinId = null, editCostId = null, tempReceipt = null;
+    let config={}, itineraryData={}, costData=[], members=[], dayLocations={};
+    
+    const RATES = { "TWD":1, "USD":32.5, "JPY":0.21, "KRW":0.024, "EUR":35, "AED":8.8 };
+    const ICONS = { "flight":"✈️", "transport":"🚌", "food":"🍜", "activity":"🎡", "shop":"🛍️", "hotel":"🏨", "other":"💡" };
+    const CAT_NAMES = { "flight":"機票", "transport":"交通", "food":"餐飲", "activity":"行程", "shop":"購物", "hotel":"住宿", "other":"其他" };
+    const WEATHER_MAP = { 0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️", 45: "🌫️", 61: "🌧️", 80: "🌦️", 95: "⛈️" };
+
+    function init() {
+        config = getStore('tripConfigV14', {});
+        itineraryData = getStore('itineraryDataV14', {1:[]});
+        costData = getStore('costDataV14', []);
+        members = getStore('tripMembersV14', ["我"]);
+        dayLocations = getStore('dayLocationsV14', {});
+
+        if(!config.date) document.getElementById('modal').style.display = 'flex';
+        else { updateHeader(); if(config.cover) document.getElementById('coverDisplay').style.backgroundImage = `url('${config.cover}')`; }
+
+        renderDayTabs(); renderItineraryList(); renderMembers(); renderCostList();
+    }
+
+    // --- Tab Switch ---
+    function switchTab(target) {
+        document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll(`.main-tab-btn[data-target="${target}"]`).forEach(b => b.classList.add('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.style.display='none');
+        document.getElementById(target).style.display='block';
+        if(target==='cost') document.getElementById('inCostDate').valueAsDate = new Date();
+    }
+
+    // --- Setup & Flight Info ---
+    function openSetupModal() {
+        document.getElementById('setupDate').value = config.date || "";
+        document.getElementById('setupFlightOutNo').value = config.fOutNo || "";
+        document.getElementById('setupFlightOutTime').value = config.fOutTime || "";
+        document.getElementById('setupFlightOutAirport').value = config.fOutAir || "";
+        document.getElementById('setupFlightInNo').value = config.fInNo || "";
+        document.getElementById('setupFlightInTime').value = config.fInTime || "";
+        document.getElementById('setupFlightInAirport').value = config.fInAir || "";
+        document.getElementById('modal').style.display = 'flex';
+    }
+    function saveSetup() {
+        config.date = document.getElementById('setupDate').value;
+        config.fOutNo = document.getElementById('setupFlightOutNo').value;
+        config.fOutTime = document.getElementById('setupFlightOutTime').value;
+        config.fOutAir = document.getElementById('setupFlightOutAirport').value;
+        config.fInNo = document.getElementById('setupFlightInNo').value;
+        config.fInTime = document.getElementById('setupFlightInTime').value;
+        config.fInAir = document.getElementById('setupFlightInAirport').value;
+
+        if(config.date) {
+            setStore('tripConfigV14', config);
+            document.getElementById('modal').style.display='none';
+            updateHeader(); renderDayTabs();
+        }
+    }
+    function updateHeader() {
+        if(config.date) {
+            document.getElementById('dateDisplay').innerText = `出發：${config.date}`;
+            
+            const board = document.getElementById('flightBoard');
+            board.innerHTML = '';
+            let hasFlight = false;
+            
+            // 去程 (帶連結)
+            if(config.fOutNo) {
+                hasFlight = true;
+                const link = `https://www.google.com/search?q=flight+${config.fOutNo}`;
+                board.innerHTML += `
+                <div class="flight-card">
+                    <div>
+                        <div class="flight-tag">去程</div>
+                        <a href="${link}" target="_blank" class="flight-link">🔍 ${config.fOutNo}</a>
+                    </div>
+                    <div>${config.fOutTime || '--:--'}</div>
+                    <div class="flight-sub">${config.fOutAir || ''}</div>
+                </div>`;
+            }
+            // 回程 (帶連結)
+            if(config.fInNo) {
+                hasFlight = true;
+                const link = `https://www.google.com/search?q=flight+${config.fInNo}`;
+                board.innerHTML += `
+                <div class="flight-card">
+                    <div>
+                        <div class="flight-tag">回程</div>
+                        <a href="${link}" target="_blank" class="flight-link">🔍 ${config.fInNo}</a>
+                    </div>
+                    <div>${config.fInTime || '--:--'}</div>
+                    <div class="flight-sub">${config.fInAir || ''}</div>
+                </div>`;
+            }
+            board.style.display = hasFlight ? 'flex' : 'none';
+        }
+    }
+
+    // --- Weather Logic ---
+    async function updateDayCity(city) {
+        if(!city) return;
+        dayLocations[currentDay] = city;
+        setStore('dayLocationsV14', dayLocations);
+        fetchWeather(city);
+    }
+
+    async function fetchWeather(city) {
+        const display = document.getElementById('weatherDisplay');
+        display.innerHTML = `<div style="font-size:0.8em; color:#888;">更新中...</div>`;
+        try {
+            const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`;
+            const geoRes = await fetch(geoUrl).then(r=>r.json());
+            if(!geoRes.results) { display.innerHTML = `<div style="color:red;font-size:0.8em;">找不到地點</div>`; return; }
+            
+            const { latitude, longitude } = geoRes.results[0];
+            let dateObj = new Date(config.date);
+            dateObj.setDate(dateObj.getDate() + (currentDay - 1));
+            const isoDate = dateObj.toISOString().split('T')[0];
+            
+            const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+            const wRes = await fetch(wUrl).then(r=>r.json());
+            
+            const idx = wRes.daily.time.indexOf(isoDate);
+            if(idx !== -1) {
+                const code = wRes.daily.weather_code[idx];
+                const min = wRes.daily.temperature_2m_min[idx];
+                const max = wRes.daily.temperature_2m_max[idx];
+                display.innerHTML = `<div style="font-weight:bold; color:var(--dark-green); font-size:1.1em;">${WEATHER_MAP[code]||"🌤️"} ${min}°-${max}°C</div>`;
+            } else { display.innerHTML = `<div style="font-size:0.8em;">無此日資料</div>`; }
+        } catch(e) { display.innerHTML = `<div style="color:red;font-size:0.8em;">連線失敗</div>`; }
+    }
+
+    // --- Image Handling ---
+    function safeHandleImage(e) {
+        const f = e.target.files[0]; if(!f) return;
+        processImage(f, 0.6, (res) => { config.cover=res; setStore('tripConfigV14', config); document.getElementById('coverDisplay').style.backgroundImage=`url('${res}')`; });
+    }
+    document.getElementById('inCostReceipt').addEventListener('change', function(e) {
+        const f = e.target.files[0]; if(!f) return;
+        processImage(f, 0.4, (res) => { tempReceipt = res; });
+    });
+    function processImage(file, quality, cb) {
+        const r = new FileReader();
+        r.onload = function(evt) {
+            const img = new Image(); img.src = evt.target.result;
+            img.onload = function() {
+                const cvs = document.createElement('canvas'); const ctx = cvs.getContext('2d');
+                const max = 600; let w=img.width, h=img.height;
+                if(w>h && w>max) { h*=max/w; w=max; } else if(h>max) { w*=max/h; h=max; }
+                cvs.width=w; cvs.height=h; ctx.drawImage(img,0,0,w,h);
+                cb(cvs.toDataURL('image/jpeg', quality));
+            }
+        }
+        r.readAsDataURL(file);
+    }
+
+    // --- Itinerary ---
+    function renderDayTabs() {
+        const box = document.getElementById('dayTabs'); box.innerHTML = '';
+        const days = Object.keys(itineraryData).map(Number).sort((a,b)=>a-b);
+        if(days.length===0) days.push(1);
+        let start = config.date ? new Date(config.date) : null;
+        days.forEach(d => {
+            const btn = document.createElement('button');
+            let dt = ""; if(start) { let c = new Date(start); c.setDate(start.getDate()+(d-1)); dt = ` (${c.getMonth()+1}/${c.getDate()})`; }
+            btn.className = `tab-btn ${d===currentDay ? 'active' : ''}`; btn.innerText = `Day ${d}${dt}`;
+            btn.onclick = () => { currentDay=d; cancelItineraryEdit(); renderDayTabs(); renderItineraryList(); };
+            box.appendChild(btn);
+        });
+        const add = document.createElement('button'); add.className='tab-btn'; add.innerText='+';
+        add.onclick = () => { itineraryData[(days[days.length-1]||0)+1]=[]; renderDayTabs(); };
+        box.appendChild(add);
+    }
+    function renderItineraryList() {
+        const loc = dayLocations[currentDay] || "";
+        document.getElementById('dayCityInput').value = loc;
+        if(loc) fetchWeather(loc); else document.getElementById('weatherDisplay').innerHTML=`<div style="font-size:0.8em; color:#aaa;">請輸入地點</div>`;
+
+        const list = document.getElementById('itineraryList'); list.innerHTML = '';
+        const items = itineraryData[currentDay] || [];
+        document.getElementById('itineraryEmptyMsg').style.display = items.length ? 'none' : 'block';
+
+        items.forEach(item => {
+            const li = document.createElement('li');
+            let dur = item.duration ? `<span style="background:#eee;font-size:0.7em;padding:2px 6px;border-radius:10px;color:#666;">⏳ ${item.duration}</span>` : '';
+            let traffic = item.traffic ? `<div class="travel-connector"><div class="travel-line"></div><div class="travel-info">⬇ 🚗 ${item.traffic}</div><div class="travel-line"></div></div>` : '';
+            let note = item.note ? `<div style="background:#F9F9F7;padding:8px;border-radius:6px;margin-top:6px;font-size:0.9em;color:#666;">${item.note}</div>` : '';
+            let nav = item.mapLink ? item.mapLink : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name)}`;
+            li.innerHTML = `
+            <div class="item-card cat-${item.cat}">
+                <div class="time-box"><span style="font-weight:bold;color:var(--primary-brown);font-size:1.1em;">${item.time}</span>${dur}<span class="cat-icon">${ICONS[item.cat]}</span></div>
+                <div class="item-content">
+                    <h3 class="item-title">${item.name}</h3>${note}
+                    <a href="${nav}" target="_blank" style="display:inline-block;background:#e0f2f1;color:#00695c;font-size:0.8em;padding:4px 10px;border-radius:12px;margin-top:6px;text-decoration:none;">📍 導航</a>
+                </div>
+                <div class="item-actions">
+                    <button class="action-btn" onclick="editItineraryItem(${item.id})" style="color:#A6B985">✎</button>
+                    <button class="action-btn" onclick="safeRun(()=>delItineraryItem(${item.id}))" style="color:#e57373">×</button>
+                </div>
+            </div>${traffic}`;
+            list.appendChild(li);
+        });
+    }
+    function saveItineraryItem() {
+        const name = document.getElementById('inName').value; if(!name) return;
+        const item = {
+            id: editItinId || Date.now(), time: document.getElementById('inTime').value||"00:00",
+            duration: document.getElementById('inDuration').value, cat: document.getElementById('inCat').value,
+            name: name, traffic: document.getElementById('inTraffic').value, note: document.getElementById('inNote').value,
+            mapLink: document.getElementById('inMapLink').value
+        };
+        if(!itineraryData[currentDay]) itineraryData[currentDay] = [];
+        if(editItinId) itineraryData[currentDay] = itineraryData[currentDay].filter(x=>x.id!==editItinId);
+        itineraryData[currentDay].push(item);
+        itineraryData[currentDay].sort((a,b)=>a.time.localeCompare(b.time));
+        setStore('itineraryDataV14', itineraryData);
+        renderItineraryList(); cancelItineraryEdit();
+    }
+    function editItineraryItem(id) {
+        const item = itineraryData[currentDay].find(x=>x.id===id); if(!item) return;
+        editItinId = id;
+        document.getElementById('inTime').value=item.time; document.getElementById('inDuration').value=item.duration;
+        document.getElementById('inCat').value=item.cat; document.getElementById('inName').value=item.name;
+        document.getElementById('inTraffic').value=item.traffic; document.getElementById('inNote').value=item.note;
+        document.getElementById('inMapLink').value=item.mapLink;
+        document.getElementById('btnItinerarySave').innerText="💾 更新"; document.getElementById('btnItineraryCancel').style.display="block";
+        document.querySelector('.panel-tools').scrollIntoView({behavior:'smooth'});
+    }
+    function cancelItineraryEdit() {
+        editItinId=null; document.getElementById('inName').value=''; document.getElementById('inNote').value='';
+        document.getElementById('inDuration').value=''; document.getElementById('inTraffic').value='';
+        document.getElementById('btnItinerarySave').innerText="＋ 儲存行程"; document.getElementById('btnItineraryCancel').style.display="none";
+    }
+    function delItineraryItem(id) { if(confirm('刪除?')) { itineraryData[currentDay] = itineraryData[currentDay].filter(x=>x.id!==id); setStore('itineraryDataV14', itineraryData); renderItineraryList(); } }
+    new Sortable(document.getElementById('itineraryList'), { handle: '.item-card', animation: 150, onEnd: function(evt) {
+        const item = itineraryData[currentDay].splice(evt.oldIndex, 1)[0];
+        itineraryData[currentDay].splice(evt.newIndex, 0, item);
+        setStore('itineraryDataV14', itineraryData);
+    }});
+
+    // --- Cost ---
+    function renderMembers() {
+        const div = document.getElementById('memberListDisplay'); div.innerHTML='';
+        members.forEach((m,i) => {
+            const tag = document.createElement('span'); tag.className='member-tag';
+            tag.innerHTML = `👤${m} ${members.length>1?`<span style="cursor:pointer;margin-left:4px;color:#d32f2f;" onclick="safeRun(()=>removeMember(${i}))">×</span>`:''}`;
+            div.appendChild(tag);
+        });
+        setStore('tripMembersV14', members);
+        const pSel = document.getElementById('inCostPayer'); pSel.innerHTML='';
+        members.forEach(m=>{let o=document.createElement('option');o.value=m;o.innerText=m;pSel.appendChild(o);});
+        const bBox = document.getElementById('inCostBeneficiaries'); bBox.innerHTML='';
+        const all = document.createElement('label'); all.className='chk-label';
+        all.innerHTML = `<input type="checkbox" onchange="document.querySelectorAll('.ben-chk').forEach(c=>c.checked=this.checked)" checked> 全員`;
+        bBox.appendChild(all);
+        members.forEach(m=>{
+            let l=document.createElement('label'); l.className='chk-label';
+            l.innerHTML=`<input type="checkbox" class="ben-chk" value="${m}" checked> ${m}`; bBox.appendChild(l);
+        });
+        renderCostList();
+    }
+    function addMember() { const v=document.getElementById('newMemberName').value.trim(); if(v&&!members.includes(v)) { members.push(v); document.getElementById('newMemberName').value=''; renderMembers(); } }
+    function removeMember(i) { if(confirm('移除?')) { members.splice(i,1); renderMembers(); } }
+
+    function saveCostItem() {
+        const name = document.getElementById('inCostName').value;
+        const amt = parseFloat(document.getElementById('inCostAmount').value);
+        if(!name || isNaN(amt)) return alert('請輸入金額與名稱');
+        const bens = Array.from(document.querySelectorAll('.ben-chk:checked')).map(c=>c.value);
+        if(!bens.length) return alert('請選擇分攤人');
+        const item = {
+            id: editCostId || Date.now(), date: document.getElementById('inCostDate').value,
+            cat: document.getElementById('inCostCat').value, name: name, cost: amt, 
+            curr: document.getElementById('inCostCurr').value, payer: document.getElementById('inCostPayer').value,
+            beneficiaries: bens, note: document.getElementById('inCostNote').value, receipt: tempReceipt
+        };
+        if(editCostId) {
+            const idx = costData.findIndex(x=>x.id===editCostId);
+            if(idx!==-1) { if(!tempReceipt && costData[idx].receipt) item.receipt = costData[idx].receipt; costData[idx] = item; }
+        } else costData.unshift(item);
+        setStore('costDataV14', costData);
+        renderCostList(); cancelCostEdit();
+    }
+
+    function renderCostList() {
+        const list = document.getElementById('costList'); list.innerHTML='';
+        let globalTotal=0, catStats={}, personCatStats={}; 
+        members.forEach(m => personCatStats[m] = {});
+
+        costData.forEach(c => {
+            let twd = Math.round(c.cost * (RATES[c.curr]||1));
+            globalTotal += twd;
+            catStats[c.cat] = (catStats[c.cat]||0) + twd;
+            let split = twd / c.beneficiaries.length;
+            c.beneficiaries.forEach(m => {
+                if(!personCatStats[m]) personCatStats[m] = {};
+                personCatStats[m][c.cat] = (personCatStats[m][c.cat] || 0) + splitAmt;
+            });
+            const li = document.createElement('li');
+            let img = c.receipt ? `<img src="${c.receipt}" class="receipt-thumb" onclick="document.getElementById('imgModalSrc').src='${c.receipt}';document.getElementById('imgModal').style.display='flex'">` : '';
+            li.innerHTML = `
+            <div class="cost-card">${img}
+                <div style="flex:1;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span style="font-size:0.8em;color:#999;">${c.date}</span>
+                        <span style="color:#8B7355;font-weight:bold;">${c.curr} ${c.cost.toLocaleString()}</span>
+                    </div>
+                    <div class="item-title">${ICONS[c.cat]} ${c.name}</div>
+                    <div style="font-size:0.8em;color:#777;">付:${c.payer} | 分:${c.beneficiaries.join(',')}</div>
+                </div>
+                <div class="item-actions">
+                    <button class="action-btn" onclick="editCostItem(${c.id})" style="color:#A6B985">✎</button>
+                    <button class="action-btn" onclick="safeRun(()=>delCostItem(${c.id}))" style="color:#e57373">×</button>
+                </div>
+            </div>`;
+            list.appendChild(li);
+        });
+
+        document.getElementById('costGlobalTotal').innerText = globalTotal.toLocaleString();
+        renderCatStats(catStats);
+        renderPersonDetailStats(personCatStats);
+        calcSettlement();
+    }
+    
+    function renderCatStats(stats) {
+        const box = document.getElementById('catStatsBox');
+        const title = box.firstElementChild; box.innerHTML = ''; box.appendChild(title);
+        Object.entries(stats).sort(([,a], [,b]) => b - a).forEach(([k, v]) => {
+            if(v>0) box.innerHTML += `<div style="display:flex;justify-content:space-between;font-size:0.85em;margin-bottom:4px;"><span>${ICONS[k]} ${CAT_NAMES[k]}</span><span style="font-weight:bold">$${Math.round(v).toLocaleString()}</span></div>`;
+        });
+    }
+
+    function renderPersonDetailStats(personData) {
+        const box = document.getElementById('personStatsBox');
+        const title = box.firstElementChild; box.innerHTML = ''; box.appendChild(title);
+        Object.keys(personData).forEach(m => {
+            const cats = personData[m];
+            const total = Object.values(cats).reduce((a,b)=>a+b, 0);
+            if(total > 0) {
+                let details = '';
+                Object.entries(cats).sort(([,a], [,b]) => b - a).forEach(([k,v]) => {
+                    if(v>0) details += `<span>${ICONS[k]}${Math.round(v)} </span>`;
+                });
+                box.innerHTML += `
+                    <div class="person-stat-card">
+                        <div class="person-stat-header"><span>👤 ${m}</span><span>$${Math.round(total).toLocaleString()}</span></div>
+                        <div class="person-stat-sub">${details}</div>
+                    </div>`;
+            }
+        });
+    }
+
+    function editCostItem(id) {
+        const c = costData.find(x=>x.id===id); if(!c) return;
+        editCostId=id; tempReceipt=null;
+        document.getElementById('inCostDate').value=c.date; document.getElementById('inCostCat').value=c.cat;
+        document.getElementById('inCostName').value=c.name; document.getElementById('inCostAmount').value=c.cost;
+        document.getElementById('inCostCurr').value=c.curr; document.getElementById('inCostPayer').value=c.payer;
+        document.getElementById('inCostNote').value=c.note;
+        document.querySelectorAll('.ben-chk').forEach(k=>k.checked=c.beneficiaries.includes(k.value));
+        document.getElementById('btnCostSave').innerText="💾 更新"; document.getElementById('btnCostCancel').style.display="block";
+        document.querySelector('#cost .panel-tools').scrollIntoView({behavior:'smooth'});
+    }
+    function cancelCostEdit() {
+        editCostId=null; tempReceipt=null;
+        document.getElementById('inCostName').value=''; document.getElementById('inCostAmount').value='';
+        document.getElementById('inCostReceipt').value='';
+        document.getElementById('btnCostSave').innerText="＋ 紀錄"; document.getElementById('btnCostCancel').style.display="none";
+    }
+    function delCostItem(id) { if(confirm('刪除?')) { costData = costData.filter(x=>x.id!==id); setStore('costDataV14', costData); renderCostList(); } }
+    
+    function calcSettlement() {
+        let bal = {}; members.forEach(m=>bal[m]=0);
+        costData.forEach(c => {
+            let twd = c.cost * (RATES[c.curr]||1);
+            if(bal[c.payer]===undefined) bal[c.payer]=0; bal[c.payer]+=twd;
+            let split = twd/c.beneficiaries.length;
+            c.beneficiaries.forEach(b=>{ if(bal[b]===undefined) bal[b]=0; bal[b]-=split; });
+        });
+        let deb=[], cre=[];
+        for(let [p,a] of Object.entries(bal)) { if(a<-1) deb.push({p,a}); if(a>1) cre.push({p,a}); }
+        deb.sort((a,b)=>a.a-b.a); cre.sort((a,b)=>b.a-a.a);
+        const sBox = document.getElementById('settlementList'); sBox.innerHTML='';
+        if(!deb.length && !cre.length) return sBox.innerHTML='<div style="color:var(--accent-green);text-align:center">🎉 帳目已結清</div>';
+        let i=0, j=0;
+        while(i<deb.length && j<cre.length) {
+            let amt = Math.min(Math.abs(deb[i].a), cre[j].a);
+            sBox.innerHTML += `<div class="settle-card"><span><b>${deb[i].p}</b> ➜ <b>${cre[j].p}</b></span><span style="color:#D84315;font-weight:bold">$${Math.round(amt).toLocaleString()}</span></div>`;
+            deb[i].a += amt; cre[j].a -= amt;
+            if(Math.abs(deb[i].a)<1) i++; if(cre[j].a<1) j++;
+        }
+    }
+    function emergencyReset() { if(confirm("確定重置？這會刪除所有資料且無法復原。")) { localStorage.clear(); location.reload(); } }
+
+    init();
+</script>
+</body>
+</html>
+
